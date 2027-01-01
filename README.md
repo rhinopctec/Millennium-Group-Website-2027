@@ -29,7 +29,25 @@ curl -fsSL https://raw.githubusercontent.com/rhinopctec/Millennium-Group-Website
 - Settings are in `~/docker/millennium-web/config.php`. After a change, run `docker compose up -d --force-recreate` in that folder.
 - It uses SQLite and updates the jobs from JobDiva every 30 minutes by itself, once the sign-in is filled in. No cron job is needed.
 
-## Set up without Docker
+## Install on a LAMP server, without Docker
+
+On Ubuntu 22.04 or newer, or Debian 12, with Apache, MySQL or MariaDB, and PHP 8.1 or newer. Missing parts are installed. Run it again to update; your settings, tickets and jobs are kept.
+
+```bash
+curl -fsSL https://raw.githubusercontent.com/rhinopctec/Millennium-Group-Website-2027/main/install-lamp.sh | sudo bash
+```
+
+- It asks for the website address, whether visitors only come through Cloudflare, and the mail server. Then it prints the key for creating the first staff account.
+- It makes its own folder (`/var/www/millennium`), Apache site and database (`millgroup`). Other websites on the server stay as they are.
+- Visitors need HTTPS: use Cloudflare, or Certbot: `sudo certbot --apache -d www.example.com`.
+- Settings are in `/etc/millennium-web/config.php`, logs in `/var/lib/millennium-web`. Changes to the settings work right away.
+- Jobs update from JobDiva every 30 minutes through `/etc/cron.d/millennium-web`, once the sign-in is filled in.
+- If an update fails its check, the previous version is put back.
+- MySQL root has a password? Make an empty database and a user for it, and add `DB_NAME=... DB_USER=... DB_PASS=...` after `sudo`.
+
+## Set up by hand
+
+
 1. Copy `app/config.sample.php` to `app/config.php` and fill in the values marked `CHANGE ME`. Never commit it.
 2. Create a MySQL 8 database named `millgroup`. The site creates its tables and adds the first 20 jobs on the first visit.
 3. Give PHP write access to `app/data`.
