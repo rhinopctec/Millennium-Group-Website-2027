@@ -20,6 +20,9 @@ if (in_array('--check', $argv, true)) {
         exit(1);
     }
 }
+if (in_array('--scheduled', $argv, true) && !jobdiva_on()) {
+    exit(0);   // updates are off: nothing to do and nothing to report
+}
 $s = jobdiva_sync();
 if ($s['error'] !== '') {
     fwrite(STDERR, $s['error'] . "\n");

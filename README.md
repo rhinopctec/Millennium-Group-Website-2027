@@ -10,8 +10,21 @@ To look at it without a server, open `Millennium website preview.html` in the fo
 | --- | --- |
 | ![Jobs page](.github/screenshots/2-jobs.png) | <img src=".github/screenshots/3-phone.png" alt="Home page on a phone" width="300"> |
 
-## Set up
+## Install with Docker
 
+On a Linux server with Docker and the Compose plugin, run this. Run it again to update; your settings, tickets and jobs are kept.
+
+```bash
+read -rsp "GitHub token: " GH_TOKEN </dev/tty; echo; export GH_TOKEN; curl -fsSL -H "Authorization: Bearer $GH_TOKEN" -H "Accept: application/vnd.github.raw+json" https://api.github.com/repos/rhinopctec/Millennium-Group-Website-2027/contents/install.sh | bash
+```
+
+- **Token:** this repository is private. Make a fine-grained token at GitHub > Settings > Developer settings, for only this repository, with **Contents: Read-only**.
+- It asks for the website address and the mail server, then prints the key for creating the first staff account.
+- The site runs on port 8098 and needs HTTPS in front of it, such as a Cloudflare Tunnel. Opening the port directly redirects to HTTPS.
+- Settings are in `~/docker/millennium-web/config.php`. After a change, run `docker compose up -d --force-recreate` in that folder.
+- It uses SQLite and updates the jobs from JobDiva every 30 minutes by itself, once the sign-in is filled in. No cron job is needed.
+
+## Set up without Docker
 1. Copy `app/config.sample.php` to `app/config.php` and fill in the values marked `CHANGE ME`. Never commit it.
 2. Create a MySQL 8 database named `millgroup`. The site creates its tables and adds the first 20 jobs on the first visit.
 3. Give PHP write access to `app/data`.
@@ -36,8 +49,8 @@ The job list follows the jobs posted on your JobDiva candidate portal. About eve
 1. Ask JobDiva support for API access: a **client ID**, and permission for `PortalJobsList`, `JobsDetail` and `getPortals`.
 2. In JobDiva, create an API-only user under Settings > My Team > Add User.
 3. Put the client ID and that user's sign-in in `jobs.jobdiva` in `app/config.php` on the server.
-4. Run `php app/tools/sync-jobs.php --check`. It shows what JobDiva sends and changes nothing.
-5. Add a cron job: `0,30 * * * * php /path/to/app/tools/sync-jobs.php`. Without it, updates only run when people visit, and only on PHP-FPM or LiteSpeed.
+4. Run `php app/tools/sync-jobs.php --check` (with Docker: `docker exec -u www-data millennium-web php app/tools/sync-jobs.php --check`). It shows what JobDiva sends and changes nothing.
+5. Without Docker, add a cron job: `0,30 * * * * php /path/to/app/tools/sync-jobs.php`. Without it, updates only run when people visit, and only on PHP-FPM or LiteSpeed.
 
 **Staff** see the last update and an **Update now** button at `/admin/jobs.php`. They can hide a JobDiva job and choose its career field; the text is changed in JobDiva. They can also add their own jobs: a job without a JobDiva number is never touched by the updates, and its **Apply now** button opens the contact form.
 

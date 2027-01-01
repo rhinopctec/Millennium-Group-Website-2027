@@ -1,0 +1,10 @@
+.git
+.github
+.gitattributes
+.gitignore
+.dockerignore
+README.md
+install.sh
+app/config.php
+app/data/*
+!app/data/.htaccess
