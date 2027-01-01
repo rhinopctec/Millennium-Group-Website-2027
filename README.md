@@ -54,8 +54,8 @@ The job list follows the jobs posted on your JobDiva candidate portal. About eve
 1. Ask JobDiva support for API access: a **client ID**, and permission for `PortalJobsList`, `JobsDetail` and `getPortals`.
 2. In JobDiva, create an API-only user under Settings > My Team > Add User.
 3. Put the client ID and that user's sign-in in `jobs.jobdiva` in `app/config.php` on the server.
-4. Run `php app/tools/sync-jobs.php --check` (with Docker: `docker exec -u www-data millennium-web php app/tools/sync-jobs.php --check`). It shows what JobDiva sends and changes nothing.
-5. Without Docker, add a cron job: `0,30 * * * * php /path/to/app/tools/sync-jobs.php`. Without it, updates only run when people visit, and only on PHP-FPM or LiteSpeed.
+4. Run `php app/tools/sync-jobs.php --check` (with Docker: `docker exec -u www-data millennium-web php app/tools/sync-jobs.php --check`; on a LAMP install: `sudo -u www-data php /var/www/millennium/app/tools/sync-jobs.php --check`). It shows what JobDiva sends and changes nothing.
+5. If you set the site up by hand, add a cron job: `0,30 * * * * php /path/to/app/tools/sync-jobs.php`. Without it, updates only run when people visit, and only on PHP-FPM or LiteSpeed.
 
 **Staff** see the last update and an **Update now** button at `/admin/jobs.php`. They can hide a JobDiva job and choose its career field; the text is changed in JobDiva. They can also add their own jobs: a job without a JobDiva number is never touched by the updates, and its **Apply now** button opens the contact form.
 
