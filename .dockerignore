@@ -5,6 +5,7 @@
 .dockerignore
 README.md
 install.sh
+install-lamp.sh
 app/config.php
 app/data/*
 !app/data/.htaccess
