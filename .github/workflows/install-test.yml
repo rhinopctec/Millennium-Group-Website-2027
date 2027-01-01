@@ -43,15 +43,16 @@ jobs:
           docker exec millennium-web php -r '$d=new PDO("sqlite:/var/www/html/app/data/millgroup.sqlite"); $n=$d->query("select count(*) from tickets")->fetchColumn(); echo "tickets kept: $n\n"; exit($n==1?0:1);'
 
   lamp:
-    runs-on: ubuntu-latest
+    runs-on: ${{ matrix.os }}
     timeout-minutes: 12
     strategy:
       fail-fast: false
       matrix:
         include:
-          - { image: 'ubuntu:22.04', have: '' }
-          - { image: 'ubuntu:24.04', have: 'apache2 mysql-server php libapache2-mod-php' }
-          - { image: 'debian:12', have: 'apache2 mariadb-server php-fpm' }
+          - { os: ubuntu-22.04, have: 'apache2 mysql-server php libapache2-mod-php' }   # full machines with systemd
+          - { os: ubuntu-24.04, have: 'apache2 mysql-server php libapache2-mod-php' }
+          - { os: ubuntu-latest, image: 'debian:12', have: '' }                         # nothing installed yet
+          - { os: ubuntu-latest, image: 'debian:12', have: 'apache2 mariadb-server php-fpm' }
     container: ${{ matrix.image }}
     env:
       REF: ${{ github.sha }}
@@ -60,13 +61,16 @@ jobs:
       SITE_URL: https://staffing.example.test
       SCRIPT: https://raw.githubusercontent.com/${{ github.repository }}/${{ github.sha }}/install-lamp.sh
     defaults:
-      run: { shell: bash }
+      run: { shell: 'sh -c "if [ -d /run/systemd/system ]; then exec sudo -E bash -e {0}; else exec bash -e {0}; fi"' }
     steps:
       - name: Prepare a server, with another website when it already has Apache
         run: |
           apt-get update -qq; apt-get install -y -qq curl ca-certificates openssl ${{ matrix.have }} >/dev/null
           if command -v apache2ctl >/dev/null; then
             [ -z "$(ls /etc/apache2/conf-available/php*-fpm.conf 2>/dev/null)" ] || { a2enmod -q proxy_fcgi setenvif; a2enconf -q $(basename -s .conf /etc/apache2/conf-available/php*-fpm.conf); service $(basename -s .conf /etc/apache2/conf-available/php*-fpm.conf) start; }
+            if [ -d /run/systemd/system ]; then   # GitHub's machines give MySQL a root password; a normal Ubuntu server does not
+              systemctl start mysql; mysql -uroot -proot -e "ALTER USER 'root'@'localhost' IDENTIFIED WITH auth_socket"
+            fi
             echo "my other website" > /var/www/html/index.html; service apache2 start
           fi
       - uses: actions/checkout@v4

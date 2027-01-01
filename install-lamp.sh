@@ -13,6 +13,11 @@ main() {
   local tmp new=0 newvhost=0 key="" tty=0 need=() x ver host alias="" page="" code ok=0 i
   die() { echo "ERROR: $*" >&2; exit 1; }
   service_do() { if [ -d /run/systemd/system ]; then systemctl "$1" "$2"; else service "$2" "$1" >/dev/null; fi; }
+  add_packages() {
+    echo "Installing: $*"
+    { apt-get update -qq && DEBIAN_FRONTEND=noninteractive apt-get install -y -qq "$@"; } >"$tmp/apt" 2>&1 </dev/null \
+      || { tail -15 "$tmp/apt" >&2; die "These packages could not be installed: $*"; }
+  }
   ask() { local a=""; [ $tty = 0 ] || read -rp "$1" a </dev/tty; printf '%s' "$a"; }
 
   [ "$(id -u)" = 0 ] || die "Run this with sudo."
@@ -24,6 +29,7 @@ main() {
   fi
   if { : >/dev/tty; } 2>/dev/null; then tty=1; fi
   umask 022
+  tmp="$(mktemp -d)"; trap "rm -rf '$tmp' '$dir.new'" EXIT
 
   # ---- missing parts of the LAMP stack (what is already there is not changed)
   command -v apache2ctl >/dev/null || need+=(apache2)
@@ -31,11 +37,7 @@ main() {
   command -v php >/dev/null || need+=(php-cli libapache2-mod-php)
   for x in curl tar; do command -v $x >/dev/null || need+=($x); done
   [ -d /etc/cron.d ] && command -v cron >/dev/null || need+=(cron)
-  if [ ${#need[@]} -gt 0 ]; then
-    echo "Installing what is missing: ${need[*]}"
-    export DEBIAN_FRONTEND=noninteractive
-    apt-get update -qq; apt-get install -y -qq "${need[@]}" ca-certificates >/dev/null
-  fi
+  [ ${#need[@]} = 0 ] || add_packages "${need[@]}" ca-certificates
   ver="$(php -r 'echo PHP_MAJOR_VERSION.".".PHP_MINOR_VERSION;')"
   php -r 'exit(PHP_VERSION_ID >= 80100 ? 0 : 1);' || die "PHP 8.1 or newer is needed; this server has $ver."
   need=()
@@ -43,16 +45,14 @@ main() {
     php -m | grep -qix "${x%%:*}" || need+=("php$ver-${x##*:}")
   done
   # Apache must be able to run PHP: through its own module or PHP-FPM
-  ls /etc/apache2/mods-enabled/php*.load /etc/apache2/conf-enabled/php*-fpm.conf >/dev/null 2>&1 || need+=("libapache2-mod-php$ver")
+  compgen -G '/etc/apache2/mods-enabled/php*.load' >/dev/null || compgen -G '/etc/apache2/conf-enabled/php*-fpm.conf' >/dev/null || need+=("libapache2-mod-php$ver")
   if [ ${#need[@]} -gt 0 ]; then
-    echo "Installing PHP parts: ${need[*]}"
-    export DEBIAN_FRONTEND=noninteractive
-    apt-get update -qq; apt-get install -y -qq "${need[@]}" >/dev/null
+    add_packages "${need[@]}"
+    for x in /etc/init.d/php*-fpm; do [ ! -e "$x" ] || service_do restart "$(basename "$x")" || true; done   # so PHP-FPM loads the new parts
   fi
 
   # ---- download
   echo "Downloading the website..."
-  tmp="$(mktemp -d)"; trap "rm -rf '$tmp' '$dir.new'" EXIT
   (umask 077; : > "$tmp/auth"); [ -z "${GH_TOKEN:-}" ] || printf 'Authorization: Bearer %s\n' "$GH_TOKEN" > "$tmp/auth"
   curl -fsSL -H "@$tmp/auth" "https://api.github.com/repos/$repo/tarball/$ref" -o "$tmp/site.tgz" \
     || die "Download failed. If $repo is private, set GH_TOKEN to a token that can read it."
@@ -151,7 +151,7 @@ CONF
     port="$(sed -n 's/^<VirtualHost \*:\([0-9]*\)>.*/\1/p' "$vhost" | head -1)"; port="${port:-80}"
   fi
   apache2ctl configtest 2>"$tmp/apache" || { cat "$tmp/apache" >&2; undo; die "Apache did not accept the settings, so they were taken back."; }
-  service_do restart apache2 || { undo; die "Apache did not start, so the changes were taken back."; }
+  service_do restart apache2 || { tail -5 /var/log/apache2/error.log >&2 || true; undo; die "Apache did not start, so the changes were taken back."; }
 
   echo "*/30 * * * * www-data php $dir/app/tools/sync-jobs.php --scheduled >/dev/null 2>&1" > "/etc/cron.d/$name"
 

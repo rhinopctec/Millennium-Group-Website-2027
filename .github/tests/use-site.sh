@@ -1,10 +1,10 @@
 #!/usr/bin/env bash
 # Uses an installed site like a visitor and a staff member:  use-site.sh URL HOST INSTALLER-OUTPUT
 set -eu
-U=$1; OUT=$3; C=(-s -b jar -c jar -H 'X-Forwarded-Proto: https' -H "Host: $2")
-# cookies are marked secure behind HTTPS, so let curl send them over the local port
-fix(){ sed -i 's/\tTRUE\t\([0-9]*\)\t/\tFALSE\t\1\t/' jar; }
-code(){ curl "${C[@]}" -o out.html -w '%{http_code}' "$@"; fix; }
+U=$1; OUT=$3; CK=; C=(-s -H 'X-Forwarded-Proto: https' -H "Host: $2")
+# the cookie is marked secure, so curl would not keep it on this local connection: pass it on ourselves
+touch cookie
+code(){ curl "${C[@]}" -H "Cookie: $(cat cookie)" -D head.txt -o out.html -w '%{http_code}' "$@"; c=$(grep -i '^set-cookie:' head.txt | tail -1 | sed 's/^[^:]*: *//;s/;.*//' | tr -d '\r'); [ -z "$c" ] || printf '%s' "$c" > cookie; }
 want(){ [[ "$2" =~ ^($3)$ ]] && echo "ok   $1" || { echo "FAIL $1: $2, wanted $3"; exit 1; }; }
 has(){ grep -q "$2" out.html && echo "ok   $1" || { echo "FAIL $1"; exit 1; }; }
 tok(){ grep -o 'name="_csrf" value="[^"]*"' out.html | head -1 | sed 's/.*value="//;s/"//'; }
