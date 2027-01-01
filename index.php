@@ -40,8 +40,8 @@ $stats = [[$total, 0], [count(JOB_FIELDS), 1], [count($offices), 2]];
 
 <section class="section bg-panel">
   <div class="container">
-    <div class="section-head head-row reveal"><h2 class="h2"><?= th('home.jobs_title') ?></h2><a class="link-arrow" href="<?= e(url('/jobs.php')) ?>"><?= e(t('home.jobs_all', $total)) ?> <?= icon('arrow') ?></a></div>
-    <ul class="job-list"><?php foreach (jobs_find('', '', 6) as $j) { echo job_row($j); } ?></ul>
+    <div class="section-head head-row reveal"><h2 class="h2"><?= th('home.jobs_title') ?></h2><a class="link-arrow" href="<?= e(url('/jobs.php')) ?>"><?= e(t('home.jobs_all')) ?> <?= icon('arrow') ?></a></div>
+    <ul class="job-list"><?php foreach (jobs_find() as $j) { echo job_row($j); } ?></ul>
   </div>
 </section>
 

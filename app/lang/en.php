@@ -24,7 +24,7 @@ return [
         'hire_types' => [['Contract staffing', '/services.php#staffing', 'clock'], ['Contract-to-hire', '/services.php#staffing', 'user'], ['Full-time placement', '/services.php#staffing', 'check'], ['IT staff for Texas agencies', '/government.php', 'monitor']],
         'stats' => ['open jobs right now', 'career fields', 'offices across the U.S.'],
         'fields_title' => 'Pick your *field*', 'fields_lead' => 'Our recruiters specialize, so you talk to someone who knows your work.', 'open_one' => '1 open job', 'open_many' => '%s open jobs', 'open_none' => 'Talk to a recruiter',
-        'jobs_title' => 'Newest *openings*', 'jobs_all' => 'See all %s jobs',
+        'jobs_title' => 'Open *jobs*', 'jobs_all' => 'Search and filter jobs',
         'hire_title' => 'Two things you never have enough of: *talent and time*', 'hire_lead' => 'We combine what we know about the local job market with a clear picture of what you need. You get the talent, and you get your time back.', 'hire_cta' => 'See our staffing services',
         'gov_title' => 'Approved Texas DIR vendor', 'gov_lead' => 'State and local agencies in Texas can hire IT staff through our ITSAC contract, DIR-CPO-5642.', 'gov_cta' => 'How the contract works',
         'vet_title' => 'Leaving the *military?*', 'vet_lead' => 'We help officers write a resume, translate their skills and find the right civilian job. Thank you for your service.', 'vet_cta' => 'Start your transition',
