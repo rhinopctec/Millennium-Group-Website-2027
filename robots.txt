@@ -1,0 +1,5 @@
+User-agent: *
+Disallow: /admin/
+Disallow: /helpdesk/ticket.php
+
+Sitemap: https://www.millenniumgroup.com/sitemap.xml
