@@ -13,6 +13,7 @@ main() {
   local tmp new=0 newvhost=0 key="" tty=0 need=() x ver host alias="" page="" code ok=0 i
   die() { echo "ERROR: $*" >&2; exit 1; }
   service_do() { if [ -d /run/systemd/system ]; then systemctl "$1" "$2"; else service "$2" "$1" >/dev/null; fi; }
+  apache_go() { if pidof apache2 >/dev/null; then service_do reload apache2; else service_do start apache2; fi; }   # a reload does not interrupt other websites
   add_packages() {
     echo "Installing: $*"
     { apt-get update -qq && DEBIAN_FRONTEND=noninteractive apt-get install -y -qq "$@"; } >"$tmp/apt" 2>&1 </dev/null \
@@ -120,7 +121,7 @@ SQL
   undo() {
     if [ -d "$dir.previous" ]; then rm -rf "$dir"; mv "$dir.previous" "$dir"; echo "The previous version was put back." >&2; fi
     if [ $newvhost = 1 ]; then a2dissite -q "$name" >/dev/null 2>&1 || true; rm -f "$vhost"; fi
-    service_do reload apache2 || true
+    apache_go || true
   }
 
   # ---- Apache: a site of its own, other sites stay as they are
@@ -151,7 +152,7 @@ CONF
     port="$(sed -n 's/^<VirtualHost \*:\([0-9]*\)>.*/\1/p' "$vhost" | head -1)"; port="${port:-80}"
   fi
   apache2ctl configtest 2>"$tmp/apache" || { cat "$tmp/apache" >&2; undo; die "Apache did not accept the settings, so they were taken back."; }
-  service_do restart apache2 || { tail -5 /var/log/apache2/error.log >&2 || true; undo; die "Apache did not start, so the changes were taken back."; }
+  apache_go || { tail -5 /var/log/apache2/error.log >&2 || true; undo; die "Apache did not start, so the changes were taken back."; }
 
   echo "*/30 * * * * www-data php $dir/app/tools/sync-jobs.php --scheduled >/dev/null 2>&1" > "/etc/cron.d/$name"
 
