@@ -1,5 +1,6 @@
 <?php
 require __DIR__ . '/_init.php';
+jobdiva_sync_soon();
 $q = is_string($_GET['q'] ?? null) ? mb_substr(trim($_GET['q']), 0, 80) : '';
 $field = is_string($_GET['field'] ?? null) && isset(JOB_FIELDS[$_GET['field']]) ? $_GET['field'] : '';
 $jobs = jobs_find($q, $field);

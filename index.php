@@ -1,5 +1,6 @@
 <?php
 require __DIR__ . '/_init.php';
+jobdiva_sync_soon();
 $offices = (array)cfg('site.offices', []);
 $counts = jobs_count();
 $total = array_sum($counts);

@@ -1,5 +1,6 @@
 <?php
 require __DIR__ . '/_init.php';
+jobdiva_sync_soon();
 // ?id= is our own number, ?ref= is the number used by the old website and the candidate portal
 $byRef = is_string($_GET['ref'] ?? null);
 $st = db()->prepare('SELECT * FROM jobs WHERE active = 1 AND ' . ($byRef ? 'ref' : 'id') . ' = ? LIMIT 1');

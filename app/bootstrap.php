@@ -35,6 +35,7 @@ require APP_DIR . '/lib/mailer.php';
 require APP_DIR . '/lib/tickets.php';
 require APP_DIR . '/lib/auth.php';
 require APP_DIR . '/lib/jobs.php';
+require APP_DIR . '/lib/jobdiva.php';
 require APP_DIR . '/lib/chat.php';
 
 /** Read a config value with dot notation, e.g. cfg('mail.host'). */

@@ -110,6 +110,15 @@ function health_checks(bool $testSmtp = true): array
     $add('Turnstile spam check', ($sk === '' && $ss === '') ? 'warn' : (($sk !== '' && $ss !== '') ? 'ok' : 'fail'),
         ($sk === '' && $ss === '') ? 'off (optional)' : (($sk !== '' && $ss !== '') ? 'on' : 'Only one of the two keys is filled in: forms will reject every submit. Fill in both or clear both.'));
     $add('Millie chat', 'ok', !chat_enabled() ? 'hidden' : (chat_ai_enabled() ? 'AI answers (' . cfg('chat.model', 'claude-haiku-5-5') . '), with prepared answers as backup' : 'prepared answers; add chat.api_key in app/config.php for AI answers'));
+    $jd = jobdiva_status();
+    if (!jobdiva_on()) {
+        $add('Jobs from JobDiva', 'warn', 'off - fill in jobs.jobdiva in app/config.php, or edit the jobs by hand');
+    } else {
+        $late = time() - $jd['worked'] > 3 * jobdiva_every();
+        $add('Jobs from JobDiva', $jd['error'] !== '' ? 'fail' : ($late ? 'warn' : 'ok'), $jd['error'] !== '' ? $jd['error']
+            : ($jd['worked'] ? 'last update ' . date('M j, Y g:i a', (int)$jd['worked']) . ", {$jd['open']} open jobs" : 'no update yet')
+            . ($late || !jobdiva_by_visits() ? '. Add the cron line from README.md to keep the list up to date.' : ''));
+    }
     $add('HTTPS detected', is_https() ? 'ok' : 'warn', is_https() ? 'yes' : 'no - session cookies are not marked secure');
     $add('Setup key', cfg('security.setup_key', '') === '' ? 'ok' : 'warn',
         cfg('security.setup_key', '') === '' ? 'cleared' : 'still set - clear it in app/config.php once your staff account exists');

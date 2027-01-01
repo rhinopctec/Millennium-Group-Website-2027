@@ -25,13 +25,25 @@ If the host allows it, place the `app` folder one level above the web root. Othe
 - Copy the `files` folder of the current website to the new server. The DIR page links to two PDFs in it.
 - Check the addresses, phone numbers and DIR contact in `app/config.php`.
 - Set a support mailbox in `site.email_support`. It uses the recruiting mailbox for now.
-- Confirm that the job list is up to date (see below).
+- Turn on the JobDiva updates (see Jobs below).
 
 ## Jobs
 
-Staff add, edit, close and delete jobs at `/admin/jobs.php`. The list does not update from JobDiva by itself. The first 20 jobs are a copy of the ones on the old website on January 1, 2027 (`app/content/jobs.json`).
+The job list follows the jobs posted on your JobDiva candidate portal. About every 30 minutes the site adds new jobs, updates changed ones and closes jobs that are no longer posted. If JobDiva cannot be reached, the list stays as it was.
 
-**JobDiva number** is the number at the end of the job's portal address. With it, **Apply now** opens that job in the candidate portal. Without it, the button opens the contact form. The portal address is `jobs.portal_url` in `app/config.php`.
+**Turn it on**
+
+1. Ask JobDiva support for API access: a **client ID**, and permission for `PortalJobsList`, `JobsDetail` and `getPortals`.
+2. In JobDiva, create an API-only user under Settings > My Team > Add User.
+3. Put the client ID and that user's sign-in in `jobs.jobdiva` in `app/config.php` on the server.
+4. Run `php app/tools/sync-jobs.php --check`. It shows what JobDiva sends and changes nothing.
+5. Add a cron job: `0,30 * * * * php /path/to/app/tools/sync-jobs.php`. Without it, updates only run when people visit, and only on PHP-FPM or LiteSpeed.
+
+**Staff** see the last update and an **Update now** button at `/admin/jobs.php`. They can hide a JobDiva job and choose its career field; the text is changed in JobDiva. They can also add their own jobs: a job without a JobDiva number is never touched by the updates, and its **Apply now** button opens the contact form.
+
+**Skipped jobs:** a job without a public posting text is not shown, because JobDiva's internal description may name the client. See `use_job_description` in the settings.
+
+Until the updates are on, the site shows the 20 jobs that were on the old website on January 1, 2027 (`app/content/jobs.json`).
 
 ## Help desk
 

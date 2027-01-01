@@ -61,6 +61,19 @@ return [
     // Public address of the JobDiva candidate portal. "Apply now" adds the job's portal number to it.
     'jobs' => [
         'portal_url' => 'https://www1.jobdiva.com/portal/?a=02jdnwmqoxpkrxeqcezr9nu9k0ujhe0754lfitnlp0dp4hjumm9pi11ngexfqdt2',
+
+        // Automatic updates from JobDiva. JobDiva support gives you the client ID. The user is an API-only user,
+        // made in JobDiva under Settings > My Team > Add User. Leave client_id '' to turn updates off.
+        'jobdiva' => [
+            'client_id'     => '',
+            'username'      => '',
+            'password'      => '',
+            'portal_id'     => '',     // leave '' to find it automatically
+            'every_minutes' => 30,
+            // Jobs without a public posting text are skipped. Set to true to show JobDiva's job description instead,
+            // but only if your recruiters never write client names or rates in it.
+            'use_job_description' => false,
+        ],
     ],
 
     // ---------------------------------------------------------------- Database
