@@ -111,7 +111,7 @@ SQL
   # ---- files: the private app folder sits next to the public one, out of reach of browsers
   rm -rf "$dir.new"; mkdir -p "$dir.new/public"; touch "$dir.new/.$name"
   mv "$tmp/src/app" "$dir.new/app"
-  rm -rf "$tmp/src/docker" "$tmp/src/.github" "$tmp/src"/install*.sh "$tmp/src/README.md" "$tmp/src/.gitignore" "$tmp/src/.gitattributes" "$tmp/src/.dockerignore"
+  rm -rf "$tmp/src/docker" "$tmp/src/.github" "$tmp/src"/install*.sh "$tmp/src/README.md" "$tmp/src/docs" "$tmp/src/.gitignore" "$tmp/src/.gitattributes" "$tmp/src/.dockerignore"
   cp -R "$tmp/src/." "$dir.new/public/"
   rm -rf "$dir.new/app/data"; ln -s "$data" "$dir.new/app/data"; ln -s "$etc/config.php" "$dir.new/app/config.php"
   chown -Rh root:root "$dir.new"; chmod -R u=rwX,go=rX "$dir.new"

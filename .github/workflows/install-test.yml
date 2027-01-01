@@ -30,6 +30,14 @@ jobs:
           docker exec millennium-web-jobs php app/tools/sync-jobs.php --scheduled && echo "ok   job updater runs quietly while off"
           [ "$(docker inspect -f '{{.State.Running}} {{.RestartCount}}' millennium-web-jobs)" = "true 0" ] && echo "ok   job updater stays up"
           sudo stat -c '%a' ~/docker/millennium-web/config.php
+      - name: Commands from the guides
+        run: |
+          set -eu
+          printf 'a-long-test-pass\na-long-test-pass\n' | docker exec -i -u www-data millennium-web php app/tools/create-admin.php jane "Jane Smith" 2>/dev/null | grep 'account jane created'
+          docker exec -u www-data millennium-web php app/tools/sync-jobs.php --check 2>&1 | grep 'not filled in yet'
+          cd ~/docker/millennium-web && docker compose stop && docker cp millennium-web:/var/www/html/app/data ./backup-data && sudo cp config.php backup-config.php; docker compose start
+          [ -s backup-data/millgroup.sqlite ] && echo "ok   backup"
+          docker volume inspect millennium-web_data >/dev/null && echo "ok   volume name"
       - name: Update keeps the data and settings
         run: |
           set -euo pipefail
@@ -88,6 +96,8 @@ jobs:
           php -r '$c=require "/etc/millennium-web/config.php"; exit($c["mail"]["password"]==="it\x27s a \$1 \\ test" && $c["db"]["driver"]==="mysql" && $c["security"]["behind_cloudflare"]===false ? 0 : 1);' && echo "ok   settings"
           [ "$(stat -c '%a %U:%G' /etc/millennium-web/config.php)" = "640 root:www-data" ] && echo "ok   settings are private"
           runuser -u www-data -- php /var/www/millennium/app/tools/sync-jobs.php --scheduled && echo "ok   job updater runs quietly while off"
+          printf 'a-long-test-pass\na-long-test-pass\n' | runuser -u www-data -- php /var/www/millennium/app/tools/create-admin.php jane "Jane Smith" 2>/dev/null | grep 'account jane created'
+          sh -c 'umask 077; mysqldump --single-transaction millgroup > /root/millgroup-backup.sql && cp /etc/millennium-web/config.php /root/millgroup-config.php'; grep -q 'Test ticket' /root/millgroup-backup.sql && echo "ok   backup"
           if [ -n "${{ matrix.have }}" ]; then curl -s $U/ | grep -q "my other website" && echo "ok   the other website still works"; fi
       - name: Update keeps the data and settings
         run: |

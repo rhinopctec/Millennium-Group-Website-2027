@@ -15,7 +15,7 @@ ErrorDocument 404 /404.php
     RewriteRule ^app(/|$) - [F,L]
     RewriteRule (^|/)\.(?!well-known/) - [F,L]
     RewriteRule ^_init\.php$ - [F,L]
-    RewriteRule ^(docker(/|$)|install(-lamp)?\.sh$) - [F,L]
+    RewriteRule ^((docker|docs)(/|$)|install(-lamp)?\.sh$) - [F,L]
 
     # Old addresses from the previous website
     RewriteRule ^jobs/details/(\d+)/?$ /job.php?ref=$1 [R=301,NC,L]

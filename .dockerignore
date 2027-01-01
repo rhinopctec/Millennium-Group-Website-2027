@@ -4,6 +4,7 @@
 .gitignore
 .dockerignore
 README.md
+docs
 install.sh
 install-lamp.sh
 app/config.php

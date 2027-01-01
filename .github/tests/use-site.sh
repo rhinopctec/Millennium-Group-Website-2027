@@ -17,7 +17,7 @@ want "old candidate address" "$(code "$U/Candidate/IndexDesktop?tab=techTab")" 3
 want "admin goes to setup first" "$(code $U/admin/)" 303
 want "missing page" "$(code $U/nope)" 404
 want "http goes to https" "$(curl -s -o /dev/null -w '%{http_code}' -H "Host: $2" $U/)" 301
-for p in /app/config.php /app/bootstrap.php /app/data/ /app/data/millgroup.sqlite /_init.php /.gitignore /docker/make-config.php /install.sh /install-lamp.sh; do want "blocked $p" "$(code $U$p)" '403|404'; done
+for p in /app/config.php /app/bootstrap.php /app/data/ /app/data/millgroup.sqlite /_init.php /.gitignore /docker/make-config.php /docs/site-guide.md /install.sh /install-lamp.sh; do want "blocked $p" "$(code $U$p)" '403|404'; done
 code $U/support.php >/dev/null
 want "ticket" "$(code --data-urlencode "_csrf=$(tok)" -d 'name=Test&email=test@example.com&subject=Test ticket&category=portal&priority=normal&contact_pref=email&service_mode=any' --data-urlencode 'description=This is a test from the install check.' $U/support.php)" 303
 code $U/admin/setup.php >/dev/null; KEY=$(grep -A1 'setup key' "$OUT" | tail -1 | tr -d ' ')
