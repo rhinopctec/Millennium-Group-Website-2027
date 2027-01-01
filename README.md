@@ -15,10 +15,15 @@ To look at it without a server, open `Millennium website preview.html` in the fo
 On a Linux server with Docker and the Compose plugin, run this. Run it again to update; your settings, tickets and jobs are kept.
 
 ```bash
-read -rsp "GitHub token: " GH_TOKEN </dev/tty; echo; export GH_TOKEN; curl -fsSL -H "Authorization: Bearer $GH_TOKEN" -H "Accept: application/vnd.github.raw+json" https://api.github.com/repos/rhinopctec/Millennium-Group-Website-2027/contents/install.sh | bash
+curl -fsSL https://raw.githubusercontent.com/rhinopctec/Millennium-Group-Website-2027/main/install.sh | bash
 ```
 
-- **Token:** this repository is private. Make a fine-grained token at GitHub > Settings > Developer settings, for only this repository, with **Contents: Read-only**.
+- **If the repository is private,** make a fine-grained GitHub token for only this repository with **Contents: Read-only**, and use this instead:
+
+  ```bash
+  read -rsp "GitHub token: " GH_TOKEN </dev/tty; echo; export GH_TOKEN; curl -fsSL -H "Authorization: Bearer $GH_TOKEN" -H "Accept: application/vnd.github.raw+json" https://api.github.com/repos/rhinopctec/Millennium-Group-Website-2027/contents/install.sh | bash
+  ```
+
 - It asks for the website address and the mail server, then prints the key for creating the first staff account.
 - The site runs on port 8098 and needs HTTPS in front of it, such as a Cloudflare Tunnel. Opening the port directly redirects to HTTPS.
 - Settings are in `~/docker/millennium-web/config.php`. After a change, run `docker compose up -d --force-recreate` in that folder.

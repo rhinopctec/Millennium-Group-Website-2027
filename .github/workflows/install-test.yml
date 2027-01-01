@@ -54,6 +54,10 @@ jobs:
         run: |
           set -euo pipefail
           a=$(sudo sha256sum ~/docker/millennium-web/config.php)
-          curl -fsSL -H "Authorization: Bearer $GH_TOKEN" -H "Accept: application/vnd.github.raw+json" "$GET" | bash
+          if curl -fsSL "https://raw.githubusercontent.com/$GITHUB_REPOSITORY/$REF/install.sh" -o public.sh; then
+            env -u GH_TOKEN bash < public.sh; echo "ok   public command without a token"
+          else
+            curl -fsSL -H "Authorization: Bearer $GH_TOKEN" -H "Accept: application/vnd.github.raw+json" "$GET" | bash
+          fi
           [ "$a" = "$(sudo sha256sum ~/docker/millennium-web/config.php)" ]
           docker exec millennium-web php -r '$d=new PDO("sqlite:/var/www/html/app/data/millgroup.sqlite"); $n=$d->query("select count(*) from tickets")->fetchColumn(); echo "tickets kept: $n\n"; exit($n==1?0:1);'

@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Installs or updates the Millennium Group website with Docker. Run the same command again to update.
-# Needs GH_TOKEN: a GitHub token that can read this private repository.
+# While the repository is private, set GH_TOKEN to a GitHub token that can read it.
 # Optional settings: PORT (8098), DIR (~/docker/millennium-web), REF (main), SITE_URL, SMTP_HOST, SMTP_USER, SMTP_PASS
 set -euo pipefail
 
@@ -11,7 +11,6 @@ main() {
   command -v docker >/dev/null || die "Docker is not installed on this server."
   docker info >/dev/null 2>&1 || die "Docker is not running, or this user may not use it (try with sudo -E)."
   docker compose version >/dev/null 2>&1 || die "The Docker Compose plugin is missing."
-  [ -n "${GH_TOKEN:-}" ] || die "GH_TOKEN is empty. The repository is private, so a GitHub token is needed."
 
   umask 077
   mkdir -p "$dir"; cd "$dir"
@@ -20,9 +19,9 @@ main() {
 
   echo "Downloading the website..."
   tmp="$(mktemp -d)"; trap "rm -rf '$tmp'" EXIT
-  printf 'Authorization: Bearer %s\n' "$GH_TOKEN" > "$tmp/auth"   # a file, so the token is not visible in the process list
+  : > "$tmp/auth"; [ -z "${GH_TOKEN:-}" ] || printf 'Authorization: Bearer %s\n' "$GH_TOKEN" > "$tmp/auth"   # a file, so the token is not visible in the process list
   curl -fsSL -H "@$tmp/auth" "https://api.github.com/repos/$repo/tarball/$ref" -o "$tmp/site.tgz" \
-    || die "Download failed. Check that the GitHub token can read $repo."
+    || die "Download failed. If $repo is private, set GH_TOKEN to a token that can read it."
   mkdir "$tmp/src"; tar -xzf "$tmp/site.tgz" -C "$tmp/src" --strip-components=1
   [ -f "$tmp/src/index.php" ] || die "The download is incomplete."
   chmod -R u=rwX,go=rX "$tmp/src"
