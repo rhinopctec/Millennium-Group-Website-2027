@@ -37,7 +37,7 @@ $logins->execute([$admin['username']]);
 view('admin-top', ['title' => 'Account', 'admin' => $admin, 'active' => 'account']);
 ?>
 <h1 class="h2">Your account</h1>
-<p class="muted">Signed in as <strong><?= e($admin['username']) ?></strong>.</p>
+<p class="muted">Signed in as <strong><?= e($admin['username']) ?></strong>. <a href="<?= e(url('/admin/health.php')) ?>">Check the website and email settings</a></p>
 <div class="admin-grid">
   <form class="form-card" method="post" action="<?= e(url('/admin/account.php')) ?>" novalidate>
     <?= csrf_field() ?>

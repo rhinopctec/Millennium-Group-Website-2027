@@ -1,6 +1,6 @@
 # Millennium Group website
 
-A redesign of millenniumgroup.com: job search, services, Texas DIR contract page, help desk, staff panel and a chat guide named **Millie**. Plain PHP 8.1+, in English.
+A redesign of millenniumgroup.com: job search, services, Texas DIR contract page, help desk and a chat guide named **Millie**. Plain PHP 8.1+, in English.
 
 To look at it without a server, open `Millennium website preview.html` in the folder above. Forms in the preview do not send anything.
 
@@ -32,6 +32,10 @@ If the host allows it, place the `app` folder one level above the web root. Othe
 Staff add, edit, close and delete jobs at `/admin/jobs.php`. The list does not update from JobDiva by itself. The first 20 jobs are a copy of the ones on the old website on January 1, 2027 (`app/content/jobs.json`).
 
 **JobDiva number** is the number at the end of the job's portal address. With it, **Apply now** opens that job in the candidate portal. Without it, the button opens the contact form. The portal address is `jobs.portal_url` in `app/config.php`.
+
+## Help desk
+
+Customers send a request at `/support.php`, get a ticket number and a private link, and follow the replies there. Staff sign in at `/admin/` to answer tickets, read contact messages and edit jobs. There is no separate staff dashboard.
 
 ## Texts
 

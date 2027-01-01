@@ -106,7 +106,6 @@ const TEAM_PICTURES = [
     'design'     => ['planning', 'Two recruiters planning at a glass board with notes'],
     'data'       => ['thumbs', 'A recruiter with a tablet giving a thumbs up'],
     'military'   => ['welcome', 'Two recruiters welcoming a new employee with a badge'],
-    'staff'      => ['waving', ''],
     'thinking'   => ['thinking', ''],
     'millie'     => ['millie', 'Millie, the Millennium Group recruiting guide, on the phone'],
 ];

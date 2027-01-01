@@ -25,11 +25,9 @@ if (!empty($admin)) {
 <link rel="icon" href="<?= e(url('/assets/img/favicon.ico')) ?>" sizes="any">
 <link rel="stylesheet" href="<?= e(asset('css/site.css')) ?>">
 <link rel="stylesheet" href="<?= e(asset('css/admin.css')) ?>">
-<?php foreach (($extraCss ?? []) as $css): ?><link rel="stylesheet" href="<?= e(asset($css)) ?>">
-<?php endforeach; ?>
 <script src="<?= e(asset('js/site.js')) ?>" defer></script>
 </head>
-<body class="<?= e($bodyClass ?? 'admin') ?>">
+<body class="admin">
 <a class="skip-link" href="#main">Skip to content</a>
 <header class="admin-bar">
   <div class="admin-bar-inner">
@@ -39,7 +37,6 @@ if (!empty($admin)) {
     </a>
     <?php if (!empty($admin)): ?>
     <nav class="admin-nav" aria-label="Staff">
-      <a href="<?= e(url('/admin/dashboard.php')) ?>"<?= $active === 'dashboard' ? ' aria-current="page"' : '' ?>><?= icon('gauge') ?>Dashboard</a>
       <a href="<?= e(url('/admin/tickets.php')) ?>"<?= $active === 'tickets' ? ' aria-current="page"' : '' ?>><?= icon('ticket') ?>Tickets<?php if ($openCount): ?><span class="count"><?= $openCount ?></span><?php endif; ?></a>
       <a href="<?= e(url('/admin/jobs.php')) ?>"<?= $active === 'jobs' ? ' aria-current="page"' : '' ?>><?= icon('folder') ?>Jobs</a>
       <a href="<?= e(url('/admin/messages.php')) ?>"<?= $active === 'messages' ? ' aria-current="page"' : '' ?>><?= icon('inbox') ?>Messages<?php if ($newMsgs): ?><span class="count"><?= $newMsgs ?></span><?php endif; ?></a>
@@ -52,7 +49,7 @@ if (!empty($admin)) {
     <?php endif; ?>
   </div>
 </header>
-<main id="main" class="<?= e($mainClass ?? 'admin-main') ?>">
+<main id="main" class="admin-main">
 <?php foreach (take_flashes() as $f): ?>
   <div class="alert alert-<?= e($f['type']) ?>" role="status"><?= e($f['message']) ?></div>
 <?php endforeach; ?>
