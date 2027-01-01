@@ -10,7 +10,7 @@ main() {
   local repo="rhinopctec/Millennium-Group-Website-2027" name="millennium-web"
   local dir="${DIR:-/var/www/millennium}" ref="${REF:-main}" port="${PORT:-80}"
   local etc="/etc/$name" data="/var/lib/$name" vhost="/etc/apache2/sites-available/$name.conf"
-  local tmp new=0 newvhost=0 key="" tty=0 need=() x ver host alias="" page="" code ok=0 i
+  local tmp newvhost=0 key="" tty=0 need=() x ver host alias="" page="" code ok=0 i
   die() { echo "ERROR: $*" >&2; exit 1; }
   service_do() { if [ -d /run/systemd/system ]; then systemctl "$1" "$2"; else service "$2" "$1" >/dev/null; fi; }
   apache_go() { if pidof apache2 >/dev/null; then service_do reload apache2; else service_do start apache2; fi; }   # a reload does not interrupt other websites
@@ -49,7 +49,7 @@ main() {
   compgen -G '/etc/apache2/mods-enabled/php*.load' >/dev/null || compgen -G '/etc/apache2/conf-enabled/php*-fpm.conf' >/dev/null || need+=("libapache2-mod-php$ver")
   if [ ${#need[@]} -gt 0 ]; then
     add_packages "${need[@]}"
-    for x in /etc/init.d/php*-fpm; do [ ! -e "$x" ] || service_do restart "$(basename "$x")" || true; done   # so PHP-FPM loads the new parts
+    for x in /etc/init.d/php*-fpm; do [ ! -e "$x" ] || service_do reload "$(basename "$x")" || true; done   # so PHP-FPM loads the new parts
   fi
 
   # ---- download
@@ -63,7 +63,7 @@ main() {
   # ---- settings and database, first time only
   mkdir -p "$etc" "$data"; chmod 750 "$etc" "$data"; chgrp www-data "$etc"; chown www-data:www-data "$data"
   if [ ! -s "$etc/config.php" ]; then
-    new=1; key="$(od -An -N20 -tx1 /dev/urandom | tr -d ' \n')"
+    key="$(od -An -N20 -tx1 /dev/urandom | tr -d ' \n')"
     SITE_URL="${SITE_URL:-$(ask 'Website address [https://www.millenniumgroup.com]: ')}"
     SITE_URL="${SITE_URL:-https://www.millenniumgroup.com}"; SITE_URL="${SITE_URL%/}"
     [[ "$SITE_URL" =~ ^https://[A-Za-z0-9.-]+$ ]] || die "The address must look like https://www.example.com"
@@ -165,7 +165,8 @@ CONF
   done
   if [ $ok = 0 ]; then
     tail -5 "$data/php-error.log" "/var/log/apache2/$name-error.log" 2>/dev/null >&2 || true
-    undo; die "The website did not answer correctly. See the messages above."
+    code="$(curl -s -o /dev/null -w '%{http_code}' -H "Host: $host" -H 'X-Forwarded-Proto: https' "http://127.0.0.1:$port/jobs.php" || true)"
+    undo; die "The website did not answer correctly (HTTP $code). See the messages above."
   fi
   for x in app/config.php app/data/mail.log _init.php; do
     code="$(curl -s -o /dev/null -w '%{http_code}' -H "Host: $host" -H 'X-Forwarded-Proto: https' "http://127.0.0.1:$port/$x")"
@@ -173,8 +174,9 @@ CONF
   done
 
   echo; echo "The website is installed in $dir and answers for $host on port $port."
-  [ $new = 1 ] || echo "Settings: $etc/config.php"
-  if [ $new = 1 ]; then
+  echo "Settings: $etc/config.php"
+  key="$(php -r '$c = require $argv[1]; echo $c["security"]["setup_key"];' "$etc/config.php")"
+  if [ -n "$key" ]; then   # also after an interrupted first install
     echo; echo "1. Point $host at this server. Visitors need HTTPS: use Cloudflare, or get a free certificate with:"
     echo "     apt install certbot python3-certbot-apache && certbot --apache -d $host"
     echo "2. Open $SITE_URL/admin/setup.php and create your staff account with this setup key:"
